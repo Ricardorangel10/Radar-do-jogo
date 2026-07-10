@@ -3,7 +3,7 @@ from datetime import datetime, timezone, timedelta
 
 TOKEN = os.environ["FOOTBALL_DATA_TOKEN"]
 TZ_BR = timezone(timedelta(hours=-3))
-hoje = datetime.now(TZ_BR).strftime("%Y-%m-%d")
+hoje = (datetime.now(TZ_BR) + timedelta(days=1)).strftime("%Y-%m-%d")
 
 url = f"https://api.football-data.org/v4/matches?dateFrom={hoje}&dateTo={hoje}"
 req = urllib.request.Request(url, headers={"X-Auth-Token": TOKEN})
