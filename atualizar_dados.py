@@ -3,9 +3,9 @@ from datetime import datetime, timezone, timedelta
 
 TOKEN = os.environ["FOOTBALL_DATA_TOKEN"]
 TZ_BR = timezone(timedelta(hours=-3))
-hoje = (datetime.now(TZ_BR) + timedelta(days=1)).strftime("%Y-%m-%d")
+amanha = (datetime.now(TZ_BR) + timedelta(days=1)).strftime("%Y-%m-%d")
 
-url = f"https://api.football-data.org/v4/matches?dateFrom={hoje}&dateTo={hoje}"
+url = f"https://api.football-data.org/v4/matches?dateFrom={amanha}&dateTo={amanha}"
 req = urllib.request.Request(url, headers={"X-Auth-Token": TOKEN})
 with urllib.request.urlopen(req, timeout=30) as r:
     payload = json.load(r)
