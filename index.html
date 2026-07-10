@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101318">
+<title>Radar do Jogo</title>
+<style>
+:root{--bg:#0c0f13;--card:#151a21;--muted:#98a2b3;--text:#f5f7fa;--line:#252c36;--accent:#55d187;--gold:#f4c95d;--red:#ff7474}
+*{box-sizing:border-box} body{margin:0;background:linear-gradient(180deg,#10151c,#090b0e);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:720px;margin:auto;padding:18px 14px 100px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.brand{font-weight:900;font-size:24px}.date{color:var(--muted);font-size:13px}
+.hero{background:linear-gradient(135deg,#1c2831,#14221b);border:1px solid #294335;border-radius:22px;padding:20px;margin-bottom:18px}.hero small{color:#a9d7ba}.hero h1{font-size:25px;margin:6px 0}.hero p{margin:0;color:#c4cdc7;line-height:1.45}
+.tabs{display:flex;gap:8px;overflow:auto;padding-bottom:8px;position:sticky;top:0;background:rgba(12,15,19,.92);backdrop-filter:blur(10px);z-index:3}.tab{border:1px solid var(--line);background:#131820;color:#cbd3dd;border-radius:999px;padding:10px 14px;white-space:nowrap}.tab.active{background:var(--accent);color:#07110b;border-color:var(--accent);font-weight:800}
+section{display:none}.show{display:block}.title{display:flex;justify-content:space-between;align-items:end;margin:18px 2px 10px}.title h2{font-size:19px;margin:0}.title span{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin:10px 0;box-shadow:0 10px 25px rgba(0,0,0,.15)}.row{display:flex;justify-content:space-between;gap:10px}.rank{font-weight:900;color:var(--gold)}.match{font-weight:800;font-size:16px}.meta,.why{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.4}.badge{padding:6px 9px;border-radius:10px;background:#20382a;color:#9ff0bd;font-weight:800;font-size:12px;height:max-content}.bar{height:7px;background:#262d36;border-radius:8px;margin-top:12px;overflow:hidden}.fill{height:100%;background:var(--accent);border-radius:8px}
+.pick{border-color:#395c47;background:linear-gradient(135deg,#18251d,#151a21)}.pick h3{margin:0 0 8px}.legs{line-height:1.8}.warn{font-size:12px;color:var(--muted);margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#11161c;border:1px solid var(--line);border-radius:14px;padding:13px;text-align:center}.stat b{font-size:20px;display:block}.stat span{font-size:11px;color:var(--muted)}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:rgba(13,16,21,.95);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:12px}
+button{font:inherit;cursor:pointer}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"></head>
+<body>
+<div class="wrap">
+ <div class="top"><div class="brand">⚽ Radar do Jogo</div><div class="date" id="today"></div></div>
+ <div id="syncStatus" style="color:#98a2b3;font-size:12px;margin:-8px 2px 10px">Sincronizando dados…</div><div class="hero"><small>ANÁLISE DIÁRIA</small><h1>As melhores oportunidades do dia</h1><p>Seleções ordenadas por confiança, com foco em vitórias, gols e cartões. Sem promessa de resultado.</p></div>
+ <div class="tabs">
+   <button class="tab active" data-tab="vitorias">Vitórias</button>
+   <button class="tab" data-tab="gols">+1,5 gols</button>
+   <button class="tab" data-tab="cartoes">Cartões</button>
+   <button class="tab" data-tab="multipla">Múltipla</button>
+   <button class="tab" data-tab="historico">Histórico</button>
+ </div>
+
+ <section id="vitorias" class="show"></section>
+ <section id="gols"></section>
+ <section id="cartoes"></section>
+ <section id="multipla">
+   <div class="title"><h2>Múltipla conservadora</h2><span>até 3 seleções</span></div>
+   <div class="card pick"><h3>🎯 Bilhete do dia</h3><div class="legs">1. Cork City vence<br>2. KTP x JäPS — +1,5 gols<br>3. PK-35 x KäPa — +1,5 gols</div><div class="warn">Exemplo inicial baseado na prévia discutida. Atualize os dados antes de apostar.</div></div>
+   <div class="title"><h2>Odd 2</h2><span>perfil conservador</span></div>
+   <div class="card"><div class="match">Base sugerida</div><div class="why">Cork City vence + uma linha conservadora de gols após conferência das odds reais.</div></div>
+ </section>
+ <section id="historico">
+   <div class="title"><h2>Desempenho</h2><span>exemplo local</span></div>
+   <div class="stats"><div class="stat"><b>—</b><span>7 dias</span></div><div class="stat"><b>—</b><span>30 dias</span></div><div class="stat"><b>0</b><span>apostas salvas</span></div></div>
+   <div class="card"><div class="match">Histórico auditável</div><div class="why">A próxima evolução pode registrar automaticamente cada dica antes do jogo e calcular acertos por mercado.</div></div>
+ </section>
+</div>
+<div class="bottom">Uso pessoal • análises estatísticas, não garantia de lucro</div>
+<script>
+let data={
+vitorias:[
+["Cork City vence Longford","Irlanda • Odd ref. 1,33",80,"Boa forma, mando forte e diferença técnica."],
+["KTP vence JäPS","Finlândia • Odd ref. 1,40",77,"Favoritismo claro e sequência recente superior."],
+["Espanha vence Bélgica","Copa • Odd ref. 1,60–1,66",69,"Superioridade técnica, mas adversário de alto nível."],
+["Dundalk vence Drogheda","Irlanda • Odd ref. 1,62",66,"Mando favorável; risco maior que os dois primeiros."],
+["PK-35 vence KäPa","Finlândia • Odd ref. 1,63",65,"Boa sequência recente e confronto favorável."]
+],
+gols:[
+["Cork City x Longford","+1,5 gols",84,"Cenário ofensivo e diferença técnica favorecem 2+ gols."],
+["KTP x JäPS","+1,5 gols",82,"Linha conservadora para um jogo com favorito forte."],
+["PK-35 x KäPa","+1,5 gols",80,"Mandante em boa fase e adversário vulnerável."],
+["VPS x SJK","+1,5 gols",78,"Jogo equilibrado; mercado de gols é preferível ao 1X2."],
+["Shandong x Yunnan","+1,5 gols",75,"Perfil ofensivo interessante, com confiança moderada."]
+],
+cartoes:[
+["Espanha x Bélgica","Monitorar linha",82,"Mata-mata de alto nível e forte peso competitivo."],
+["Dundalk x Drogheda","Monitorar linha",69,"Confronto doméstico com potencial disciplinar."],
+["Waterford x St Patrick's","Monitorar linha",65,"Avaliar árbitro e linha antes da entrada."],
+["Bray x UCD","Monitorar linha",61,"Mercado depende da linha oferecida."],
+["Juventude x Vila Nova","Monitorar linha",58,"Somente com arbitragem e preço confirmados."]
+]};
+function render(id,title){
+ let s=document.getElementById(id); s.innerHTML=`<div class="title"><h2>${title}</h2><span>ordem de confiança</span></div>`+
+ data[id].map((x,i)=>`<div class="card"><div class="row"><div><span class="rank">#${i+1}</span> <span class="match">${x[0]}</span><div class="meta">${x[1]}</div></div><span class="badge">${x[2]}%</span></div><div class="why">${x[3]}</div><div class="bar"><div class="fill" style="width:${x[2]}%"></div></div></div>`).join("");
+}
+
+function renderAll(){
+  render("vitorias","Top 5 vitórias");
+  render("gols","Top 5 +1,5 gols");
+  render("cartoes","Top 5 cartões");
+}
+async function atualizarDados(){
+  const status=document.getElementById("syncStatus");
+  try{
+    const r=await fetch("./dados.json?ts="+Date.now(),{cache:"no-store"});
+    if(!r.ok) throw new Error("dados indisponíveis");
+    const remoto=await r.json();
+    if(remoto.vitorias && remoto.gols && remoto.cartoes){
+      data=remoto;
+      renderAll();
+      localStorage.setItem("radarData",JSON.stringify(remoto));
+      status.textContent="Atualizado: "+(remoto.atualizado_em||"hoje");
+    }
+  }catch(e){
+    const salvo=localStorage.getItem("radarData");
+    if(salvo){ data=JSON.parse(salvo); renderAll(); status.textContent="Modo offline • últimos dados salvos"; }
+    else { renderAll(); status.textContent="Dados iniciais • aguardando sincronização"; }
+  }
+}
+atualizarDados();
+
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll("section").forEach(x=>x.classList.remove("show"));document.getElementById(b.dataset.tab).classList.add("show")});
+document.getElementById("today").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"short"});
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+}
+</script></body></html>

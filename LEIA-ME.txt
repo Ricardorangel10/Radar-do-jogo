@@ -1,0 +1,10 @@
+RADAR DO JOGO V2
+
+Esta versão já busca dados de dados.json automaticamente ao abrir e guarda a última cópia no celular para modo offline.
+
+Para atualização diária real:
+1. Publique esta pasta em hospedagem HTTPS.
+2. Um processo diário deve substituir dados.json pelo relatório novo.
+3. Ao abrir o app, ele consulta a versão mais recente sem precisar reinstalar.
+
+A automação do ChatGPT e a hospedagem do app são sistemas separados; a automação de conversa não publica diretamente no servidor do app.
