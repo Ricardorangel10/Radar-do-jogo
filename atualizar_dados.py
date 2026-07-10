@@ -10,7 +10,9 @@ req = urllib.request.Request(url, headers={"X-Auth-Token": TOKEN})
 with urllib.request.urlopen(req, timeout=30) as r:
     payload = json.load(r)
 
-matches = payload.get("matches", [])
+matches = payload.get("matches", [])print("DATA CONSULTADA:", amanha)
+print("STATUS API:", payload.get("resultSet", {}))
+print("TOTAL DE JOGOS:", len(matches))
 
 def nome(m, lado):
     return m.get(lado, {}).get("shortName") or m.get(lado, {}).get("name") or "Time"
